@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git -C \"/home/shehroz/Documents/VS Code/Projects/ImpactHub\" ls-files .env)",
+      "Bash(git -C \"/home/shehroz/Documents/VS Code/Projects/ImpactHub\" ls-files --error-unmatch .env)",
+      "Bash(echo \"exit:$?\")",
+      "Bash(npm install *)",
+      "Bash(node -e \"require\\('dotenv'\\).config\\(\\); const app = require\\('./backend/app'\\); console.log\\('app loaded OK'\\);\")",
+      "Bash(node -e ' *)"
+    ]
+  }
+}

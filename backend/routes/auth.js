@@ -90,7 +90,7 @@ router.post('/login', authLimiter, async (req, res) => {
     const token = jwt.sign(
       { user_id: user.user_id, role: user.role },
       process.env.JWT_SECRET,
-      { expiresIn: '2h' }
+      { expiresIn: '7d' }
     );
 
     return res.json({ message: 'Login successful', token, role: user.role, name: user.name, email });

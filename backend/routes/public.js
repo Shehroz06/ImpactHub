@@ -76,13 +76,4 @@ router.get('/ngos/:ngoId/causes', async (req, res) => {
   }
 });
 
-router.get('/db-health', async (req, res) => {
-  try {
-    const [r] = await pool.query('SELECT 1 AS ok');
-    res.json({ ok: true, result: r });
-  } catch (e) {
-    res.status(500).json({ ok: false });
-  }
-});
-
 module.exports = router;

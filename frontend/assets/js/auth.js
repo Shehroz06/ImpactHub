@@ -2,6 +2,13 @@
   function getToken() { return localStorage.getItem('authToken'); }
   function getRole() { return (localStorage.getItem('userRole') || '').toLowerCase(); }
 
+  function clearSession() {
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('userRole');
+    localStorage.removeItem('userEmail');
+    localStorage.removeItem('userName');
+  }
+
   // Hamburger nav toggle — works on any page with #menu-toggle + #main-nav
   document.addEventListener('DOMContentLoaded', () => {
     const toggle = document.getElementById('menu-toggle');
@@ -24,10 +31,7 @@
     const t = e.target;
     if (t && t.id === 'logout-link') {
       e.preventDefault();
-      localStorage.removeItem('authToken');
-      localStorage.removeItem('userRole');
-      localStorage.removeItem('userEmail');
-      localStorage.removeItem('userName');
+      clearSession();
       window.location.href = '/home.html';
     }
   });
@@ -38,6 +42,10 @@
     headers() {
       const token = getToken();
       return token ? { Authorization: `Bearer ${token}` } : {};
+    },
+    logout(redirectUrl = '/login.html') {
+      clearSession();
+      window.location.href = redirectUrl;
     },
     requireRole(...roles) {
       const token = getToken();

@@ -58,8 +58,10 @@ router.post('/join-ngo', requireAuth, requireRole('staff'), async (req, res) => 
     const { ngo_id } = req.body;
     if (!ngo_id) return res.status(400).json({ message: 'ngo_id required' });
 
-    const [[ngo]] = await pool.query('SELECT ngo_id, name FROM NGO WHERE ngo_id=? LIMIT 1', [Number(ngo_id)]);
+    const [[ngo]] = await pool.query('SELECT ngo_id, name, status FROM NGO WHERE ngo_id=? LIMIT 1', [Number(ngo_id)]);
     if (!ngo) return res.status(404).json({ message: 'NGO not found' });
+    if (ngo.status === 'rejected') return res.status(403).json({ message: 'That NGO has been rejected and cannot accept staff.' });
+    if (ngo.status === 'pending')  return res.status(403).json({ message: 'That NGO is awaiting admin approval. You can join once it is approved.' });
 
     const [[existing]] = await pool.query('SELECT staff_id FROM Staff WHERE user_id=? LIMIT 1', [req.user.user_id]);
     if (existing) {
@@ -198,59 +200,7 @@ router.get('/events/:eventId/volunteers', requireAuth, requireRole('staff'), asy
   }
 });
 
-router.post('/events/:eventId/volunteers', requireAuth, requireRole('staff'), async (req, res) => {
-  try {
-    const ctx = await getStaffContext(req.user.user_id);
-    if (!ctx) return res.status(404).json({ message: 'Staff record not found (assign NGO first).' });
-
-    const eventId = Number(req.params.eventId);
-    const volunteer_id = Number(req.body.volunteer_id);
-    const task = (req.body.task || '').toString().trim();
-    const shift = (req.body.shift || '').toString().trim();
-
-    if (!eventId || !volunteer_id || !task) {
-      return res.status(400).json({ message: 'eventId, volunteer_id, and task are required' });
-    }
-
-    const [[ev]] = await pool.query('SELECT ngo_id FROM Event WHERE event_id=? LIMIT 1', [eventId]);
-    if (!ev) return res.status(404).json({ message: 'Event not found' });
-    if (Number(ev.ngo_id) !== Number(ctx.ngo_id)) return res.status(403).json({ message: 'Forbidden' });
-
-    const volCheck = await assertVolunteerBelongsToNgo(volunteer_id, ctx.ngo_id);
-    if (volCheck === 'not_found') return res.status(404).json({ message: 'Volunteer not found' });
-    if (volCheck === 'forbidden')  return res.status(403).json({ message: 'Volunteer is not registered with your NGO' });
-
-    await pool.query(
-      `INSERT INTO Volunteer_Event (event_id, volunteer_id, task, shift)
-       VALUES (?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE task=VALUES(task), shift=VALUES(shift)`,
-      [eventId, volunteer_id, task, shift || null]
-    );
-    return res.status(201).json({ message: 'Volunteer assigned' });
-  } catch (e) {
-    return res.status(500).json({ message: 'Internal server error' });
-  }
-});
-
-router.delete('/events/:eventId/volunteers/:volunteerId', requireAuth, requireRole('staff'), async (req, res) => {
-  try {
-    const ctx = await getStaffContext(req.user.user_id);
-    if (!ctx) return res.status(404).json({ message: 'Staff record not found (assign NGO first).' });
-
-    const eventId = Number(req.params.eventId);
-    const volunteerId = Number(req.params.volunteerId);
-    if (!eventId || !volunteerId) return res.status(400).json({ message: 'Invalid ids' });
-
-    const [[ev]] = await pool.query('SELECT ngo_id FROM Event WHERE event_id=? LIMIT 1', [eventId]);
-    if (!ev) return res.status(404).json({ message: 'Event not found' });
-    if (Number(ev.ngo_id) !== Number(ctx.ngo_id)) return res.status(403).json({ message: 'Forbidden' });
-
-    await pool.query('DELETE FROM Volunteer_Event WHERE event_id=? AND volunteer_id=?', [eventId, volunteerId]);
-    return res.json({ message: 'Assignment removed' });
-  } catch (e) {
-    return res.status(500).json({ message: 'Internal server error' });
-  }
-});
+// Use POST/DELETE /event-assignments for write operations (see below).
 
 // ---- Causes ----
 router.post('/causes', requireAuth, requireRole('staff'), async (req, res) => {

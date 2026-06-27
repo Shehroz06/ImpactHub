@@ -1,14 +1,22 @@
 const express = require('express');
 const bcrypt = require('bcrypt');
 const crypto = require('crypto');
-const path = require('path');
+const rateLimit = require('express-rate-limit');
 const pool = require('../db');
 const { requireAuth } = require('./middleware');
 
 const router = express.Router();
 
+const donationLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Too many requests, please try again later.' },
+});
+
 // Guest donation — find or create user by email, then record donation
-router.post('/process-donation', async (req, res) => {
+router.post('/process-donation', donationLimiter, async (req, res) => {
   try {
     const { cause_id, cause_name, amount, name, email, payment_method } = req.body;
 
@@ -88,7 +96,7 @@ router.post('/process-donation', async (req, res) => {
 });
 
 // Logged-in donation
-router.post('/api/donations', requireAuth, async (req, res) => {
+router.post('/api/donations', requireAuth, donationLimiter, async (req, res) => {
   try {
     const { cause_id, amount, payment_method } = req.body;
     if (!cause_id || !amount || Number(amount) <= 0) {
@@ -145,7 +153,8 @@ router.get('/api/donations/history', requireAuth, async (req, res) => {
        JOIN Donation_Cause dc ON dc.donation_id = d.donation_id
        JOIN Cause c ON c.cause_id = dc.cause_id
        WHERE d.user_id = ?
-       ORDER BY d.donation_date DESC`,
+       ORDER BY d.donation_date DESC
+       LIMIT 200`,
       [userId]
     );
     return res.json(rows);
@@ -154,8 +163,8 @@ router.get('/api/donations/history', requireAuth, async (req, res) => {
   }
 });
 
-// Donation receipt — returns rendered HTML for a single donation
-router.get('/receipts/:id', async (req, res) => {
+// Donation receipt — owner or admin only
+router.get('/receipts/:id', requireAuth, async (req, res) => {
   const donationId = Number(req.params.id);
   if (!donationId) return res.status(400).send('<h2>Invalid receipt ID</h2>');
 
@@ -163,6 +172,7 @@ router.get('/receipts/:id', async (req, res) => {
     const [[row]] = await pool.query(
       `SELECT
          d.donation_id,
+         d.user_id,
          d.donation_date,
          d.amount,
          d.payment_method,
@@ -181,6 +191,10 @@ router.get('/receipts/:id', async (req, res) => {
     );
 
     if (!row) return res.status(404).send('<h2>Receipt not found</h2>');
+
+    const isOwner = Number(row.user_id) === Number(req.user.user_id);
+    const isAdmin = String(req.user.role).toLowerCase() === 'admin';
+    if (!isOwner && !isAdmin) return res.status(403).send('<h2>Access denied</h2>');
 
     const date = new Date(row.donation_date).toLocaleDateString('en-US', {
       year: 'numeric', month: 'long', day: 'numeric'

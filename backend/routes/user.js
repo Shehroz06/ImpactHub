@@ -1,9 +1,18 @@
 const express = require('express');
 const bcrypt = require('bcrypt');
+const rateLimit = require('express-rate-limit');
 const pool = require('../db');
-const { requireAuth, requireRole } = require('./middleware');
+const { requireAuth, requireRole, getStaffContext } = require('./middleware');
 
 const router = express.Router();
+
+const writeLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Too many requests, please try again later.' },
+});
 
 router.get('/user/me', requireAuth, async (req, res) => {
   try {
@@ -47,21 +56,37 @@ router.post('/user/update_profile', requireAuth, async (req, res) => {
 
 // Both /api/volunteer and /api/user/register_volunteer do the same thing (upsert volunteer record)
 async function upsertVolunteer(req, res) {
-  const { skills, ngo_id, availability } = req.body;
+  const { skills, ngo_id, ngo_ids, availability } = req.body;
   try {
     const userId = req.user.user_id;
+
+    // ngo_ids is the multi-select array; fall back to scalar ngo_id for compatibility
+    const rawIds = Array.isArray(ngo_ids) ? ngo_ids : (ngo_id ? [ngo_id] : []);
+    const validIds = rawIds.map(Number).filter(id => Number.isFinite(id) && id > 0);
+    const primaryId = validIds.length ? validIds[0] : null;
+
     const [existing] = await pool.query('SELECT volunteer_id FROM Volunteer WHERE user_id = ?', [userId]);
 
+    let volunteerId;
     if (existing.length) {
+      volunteerId = existing[0].volunteer_id;
       await pool.query(
         'UPDATE Volunteer SET skill = ?, availability = ?, primary_ngo_id = ? WHERE user_id = ?',
-        [skills || null, availability || null, ngo_id || null, userId]
+        [skills || null, availability || null, primaryId, userId]
       );
     } else {
-      await pool.query(
+      const [ins] = await pool.query(
         'INSERT INTO Volunteer (user_id, skill, availability, primary_ngo_id) VALUES (?, ?, ?, ?)',
-        [userId, skills || null, availability || null, ngo_id || null]
+        [userId, skills || null, availability || null, primaryId]
       );
+      volunteerId = ins.insertId;
+    }
+
+    // Sync Volunteer_NGO junction table
+    if (validIds.length) {
+      await pool.query('DELETE FROM Volunteer_NGO WHERE volunteer_id = ?', [volunteerId]);
+      const rows = validIds.map(nid => [volunteerId, nid]);
+      await pool.query('INSERT IGNORE INTO Volunteer_NGO (volunteer_id, ngo_id) VALUES ?', [rows]);
     }
 
     return res.json({ message: 'Volunteer registered/updated' });
@@ -70,10 +95,10 @@ async function upsertVolunteer(req, res) {
   }
 }
 
-router.post('/volunteer', requireAuth, upsertVolunteer);
-router.post('/user/register_volunteer', requireAuth, upsertVolunteer);
+router.post('/volunteer', requireAuth, writeLimiter, upsertVolunteer);
+router.post('/user/register_volunteer', requireAuth, writeLimiter, upsertVolunteer);
 
-router.post('/user/submit_feedback', requireAuth, requireRole('user'), async (req, res) => {
+router.post('/user/submit_feedback', requireAuth, requireRole('user'), writeLimiter, async (req, res) => {
   const { ngo_id, rating, message } = req.body;
   try {
     const userId = req.user.user_id;
@@ -102,7 +127,6 @@ router.get('/feedbacks', requireAuth, requireRole('admin', 'staff'), async (req,
     let ngoId = ngoIdParam;
 
     if (role === 'staff') {
-      const { getStaffContext } = require('./middleware');
       const ctx = await getStaffContext(req.user.user_id);
       if (!ctx) return res.status(404).json({ message: 'Staff record not found (assign NGO first).' });
       ngoId = ctx.ngo_id;

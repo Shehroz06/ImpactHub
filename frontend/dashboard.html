@@ -126,6 +126,7 @@
     </main>
   </div>
 
+  <script src="/assets/js/utils.js"></script>
   <script src="/assets/js/auth.js"></script>
   <script>
     if (!window.auth.requireRole('user')) { /* redirected */ }
@@ -175,8 +176,9 @@
 
     // Donation history
     fetch('/api/donations/history', { headers: authHeaders })
-      .then(r => r.json())
+      .then(r => { if (r.status === 401) { window.auth.logout(); return null; } return r.json(); })
       .then(data => {
+        if (!data) return;
         const tbody = document.getElementById('donation-history-body');
         if (!tbody) return;
         if (!Array.isArray(data) || !data.length) {
@@ -187,11 +189,12 @@
           const dt     = item.date || item.donation_date || item.created_at || Date.now();
           const method = item.payment_method === 'online' ? 'Online' :
                          item.payment_method === 'physical' ? 'Physical' : '—';
+          const title  = window.utils.safeText(item.cause_title || item.causeTitle || item.title || '—');
           return `<tr>
             <td>${new Date(dt).toLocaleDateString()}</td>
-            <td><strong>${item.cause_title || item.causeTitle || item.title || '—'}</strong></td>
+            <td><strong>${title}</strong></td>
             <td>PKR ${Number(item.amount || 0).toLocaleString()}</td>
-            <td>${method}</td>
+            <td>${window.utils.safeText(method)}</td>
           </tr>`;
         }).join('');
       })
@@ -218,6 +221,7 @@
           method: 'POST', headers: authHeaders,
           body: JSON.stringify({ name: newName, password: newPass || undefined }),
         });
+        if (res.status === 401) { window.auth.logout(); return; }
         const data = await res.json().catch(() => ({}));
         if (res.ok) {
           localStorage.setItem('userName', newName);
@@ -247,6 +251,7 @@
       }
       try {
         const res  = await fetch('/api/user/register_volunteer', { method: 'POST', headers: authHeaders, body: JSON.stringify(body) });
+        if (res.status === 401) { window.auth.logout(); return; }
         const data = await res.json().catch(() => ({}));
         statusEl.textContent = res.ok ? 'Application sent!' : (data.message || 'Failed to send.');
         statusEl.className   = res.ok ? 'status-ok' : 'status-err';
@@ -270,6 +275,7 @@
           method: 'POST', headers: authHeaders,
           body: JSON.stringify({ ngo_id: Number(ngoId), rating: Number(rating), message }),
         });
+        if (res.status === 401) { window.auth.logout(); return; }
         const data = await res.json().catch(() => ({}));
         if (res.ok) {
           statusEl.textContent = 'Feedback submitted!'; statusEl.className = 'status-ok';
