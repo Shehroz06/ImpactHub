@@ -13,12 +13,12 @@ process.env.DB_NAME = 'test';
 const request = require('supertest');
 
 // Mock the DB pool before importing app
-jest.mock('../db', () => ({
+jest.mock('../backend/db', () => ({
   query: jest.fn(),
 }));
 
-const pool = require('../db');
-const app  = require('../app');
+const pool = require('../backend/db');
+const app  = require('../backend/app');
 
 beforeEach(() => jest.resetAllMocks());
 

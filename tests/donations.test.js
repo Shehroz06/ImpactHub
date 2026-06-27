@@ -20,13 +20,13 @@ const mockConn = {
   release: jest.fn(),
 };
 
-jest.mock('../db', () => ({
+jest.mock('../backend/db', () => ({
   query: jest.fn(),
   getConnection: jest.fn(),
 }));
 
-const pool = require('../db');
-const app  = require('../app');
+const pool = require('../backend/db');
+const app  = require('../backend/app');
 
 beforeEach(() => {
   jest.resetAllMocks(); // clears once-queue AND implementations, then re-setup below

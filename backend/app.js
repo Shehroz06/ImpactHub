@@ -28,7 +28,7 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-const PUBLIC_DIR = path.join(__dirname, 'public');
+const PUBLIC_DIR = path.join(__dirname, '../frontend');
 app.use(express.static(PUBLIC_DIR));
 
 app.use('/api/auth',  authRoutes);

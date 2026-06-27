@@ -10,10 +10,10 @@ process.env.DB_NAME = 'test';
 
 const request = require('supertest');
 
-jest.mock('../db', () => ({ query: jest.fn() }));
+jest.mock('../backend/db', () => ({ query: jest.fn() }));
 
-const pool = require('../db');
-const app  = require('../app');
+const pool = require('../backend/db');
+const app  = require('../backend/app');
 
 beforeEach(() => jest.resetAllMocks());
 

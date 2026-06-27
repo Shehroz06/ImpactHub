@@ -9,7 +9,7 @@ if (missing.length) {
   process.exit(1);
 }
 
-const app = require('./app');
+const app = require('./backend/app');
 
 const port = process.env.PORT || 3000;
 app.listen(port, () => {
