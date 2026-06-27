@@ -2,7 +2,24 @@
   function getToken() { return localStorage.getItem('authToken'); }
   function getRole() { return (localStorage.getItem('userRole') || '').toLowerCase(); }
 
-  // attach logout (single handler for all pages)
+  // Hamburger nav toggle — works on any page with #menu-toggle + #main-nav
+  document.addEventListener('DOMContentLoaded', () => {
+    const toggle = document.getElementById('menu-toggle');
+    const nav    = document.getElementById('main-nav');
+    if (!toggle || !nav) return;
+    toggle.addEventListener('click', () => {
+      toggle.classList.toggle('open');
+      nav.classList.toggle('open');
+    });
+    nav.addEventListener('click', e => {
+      if (e.target.tagName === 'A' && e.target.id !== 'logout-link') {
+        toggle.classList.remove('open');
+        nav.classList.remove('open');
+      }
+    });
+  });
+
+  // Logout handler — clear storage and go home
   document.addEventListener('click', (e) => {
     const t = e.target;
     if (t && t.id === 'logout-link') {
@@ -11,7 +28,7 @@
       localStorage.removeItem('userRole');
       localStorage.removeItem('userEmail');
       localStorage.removeItem('userName');
-      window.location.href = '/login.html';
+      window.location.href = '/home.html';
     }
   });
 
@@ -24,17 +41,15 @@
     },
     requireRole(...roles) {
       const token = getToken();
-      const role = getRole();
+      const role  = getRole();
 
       if (!token) { window.location.href = '/login.html'; return false; }
 
-      // if a page requires specific roles, enforce
       if (roles.length && !roles.includes(role)) {
         const target =
           (role === 'admin') ? '/admin/admin.html' :
           (role === 'staff') ? '/staff/staff-dashboard.html' :
           '/dashboard.html';
-
         window.location.href = target;
         return false;
       }

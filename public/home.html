@@ -1,149 +1,154 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Home - Smart NGO System</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ImpactHub — Empowering NGOs Together</title>
+  <link rel="stylesheet" href="/assets/css/shell.css" />
   <style>
-    body {
-      font-family: 'Segoe UI', Arial, sans-serif;
-      margin: 0;
-      padding: 0;
-      background-color: #f4f7f6;
-    }
-    a{
-      text-decoration: none;
-      color: white;
-    }
-    header {
-      background-color: #70bfec;
-      color: white;
-      padding: 15px 50px;
+    /* Hero section */
+    .hero {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      gap: 40px;
+      padding: 64px 6vw;
+      min-height: 70vh;
+    }
+    .hero-text { flex: 1; }
+    .hero-text h1 {
+      font-size: clamp(1.8rem, 4.5vw, 3.4rem);
+      font-weight: 900;
+      line-height: 1.18;
+      color: var(--text);
+      margin: 0 0 18px;
+    }
+    .hero-text p {
+      font-size: clamp(1rem, 1.5vw, 1.2rem);
+      color: var(--muted);
+      line-height: 1.7;
+      margin: 0 0 32px;
+      max-width: 520px;
+    }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+    .hero-img {
+      flex: 1;
+      max-width: 520px;
+    }
+    .hero-img img {
+      width: 100%;
+      max-height: 500px;
+      object-fit: cover;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.12);
     }
 
-    .logo {
-      font-size: 1.5em;
-      font-weight: bold;
+    /* CTA register button */
+    .btn-cta {
+      display: inline-flex;
+      align-items: center;
+      background: var(--primary);
+      color: #fff;
+      padding: 13px 28px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 15px;
+      transition: background .15s;
     }
+    .btn-cta:hover { background: var(--primary-dark); }
 
-    nav a {
-      color: white;
-      text-decoration: none;
-      margin-left: 20px;
-      padding: 8px 15px;
-      border-radius: 5px;
-      transition: background-color 0.3s;
-      font-size: 14px;
+    /* Black Donate button in hero */
+    .btn-donate-hero {
+      display: inline-flex;
+      align-items: center;
+      background: #111;
+      color: #fff;
+      padding: 13px 28px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 15px;
+      transition: background .15s;
     }
+    .btn-donate-hero:hover { background: #333; }
 
-    nav a:hover,
-    nav a.active {
-      background-color: #000000;
+    @media (max-width: 840px) {
+      .hero { flex-direction: column; padding: 40px 5vw; min-height: auto; }
+      .hero-img { width: 100%; max-width: 100%; }
+      .hero-img img { max-height: 300px; }
     }
-
-
-    .donate-main-btn {
-      display: inline-block;
-      /* background-color: #f4a261; */
-      cursor: pointer;
-
-  background-color: #ff6347; color: white !important; font-weight: bold; 
-  transition: background-color 1s ease, color 0.1s ease; 
-      padding: 12px 25px;
-      text-decoration: none;
-      border-radius: 6px;
-      font-weight: bold;
-      transition: background-color 0.3s;
-
-    }
-    .donate-btn:hover {
-     
-       border: 0.1pt solid black;
-
-  color: white;
-  background-color: rgb(20, 20, 20);
-    }
-    .landing-section{
-      display: flex;
-      justify-content: space-between;
-    }
-    .landing-section .text-container{
-      color:  black;
-      padding-right:1% ;
-      /* padding-left: 1%; */
-    }
-    .landing-section .text-container h1{
-      font-size: 4.5vw;
-      padding-left: 5%;
-      margin-bottom: 0%;
-      padding-bottom: 0%;
-    }
-    .landing-section .text-container p{
-      font-size: 1.5vw;
-      opacity: 0.6;
-      padding-left: 5%;
-    }
-    .landing-section .text-container h3{
-      font-size: 1.2vw;
-      color: white;
-      background-color: #70bfec;
-
-      width: 17%;
-      margin-left: 8%;
-      cursor: pointer;
-      padding: 2% 2%;
-      border-radius: 5vh  ;
-  transition: background-color 1s ease, color 0.1s ease; 
-
-
-    }
-    .landing-section .text-container h3:hover{
-      color: white;
-  background-color: black;
-
-    }
-    img{
-      width: 50vw;
-      height: 70vh;
-    }
-    footer {
-      text-align: center;
-      padding: 40px 0;
-      color: #888;
-      font-size: 14px;
+    @media (max-width: 480px) {
+      .hero { padding: 32px 4vw; }
+      .hero-actions { flex-direction: column; }
+      .btn-cta, .btn-donate-hero { text-align: center; justify-content: center; }
     }
   </style>
 </head>
-
 <body>
-
   <header>
-    <div class="logo">NGO Management System</div>
-    <nav id="navbar">
-      <a href="/home.html" class="active">Home</a>
+    <div class="logo">ImpactHub</div>
+    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="main-nav">
       <a href="/login.html" id="auth-link">Login / Register</a>
-      <a href="/donate.html" class="donate-main-btn">Donate Now</a>
+      <a href="/donate.html" class="btn-donate">Donate Now</a>
     </nav>
   </header>
-  <body>
-    <section class="landing-section">
-      <div class="text-container">
-        <h1>"Together for making  a brighter future"</h1>
-        <p>Together, we can make a real impact in communites around  the world. Make an NGO today.</p>
-        <h3><a href="/login.html">Register Now</a></h3>
+
+  <main>
+    <section class="hero">
+      <div class="hero-text">
+        <h1>"Together for a brighter future"</h1>
+        <p>
+          ImpactHub connects NGOs, volunteers, and donors to create lasting change in communities across the world.
+          Support a cause that matters to you today.
+        </p>
+        <div class="hero-actions">
+          <a href="/login.html" class="btn-cta">Get Started</a>
+          <a href="/donate.html" class="btn-donate-hero">Donate Now</a>
+        </div>
       </div>
-      <img src="./ngo.jpg"/>
+      <div class="hero-img">
+        <img src="./ngo.jpg" alt="NGO volunteers working together" />
+      </div>
     </section>
-  </body>
+  </main>
 
   <footer>
-    <p>&copy; 2025 NGO Management System</p>
+    <p>&copy; 2025 ImpactHub. All rights reserved.</p>
   </footer>
-</body>
 
+  <script>
+    // Hamburger toggle
+    (function () {
+      const toggle = document.getElementById('menu-toggle');
+      const nav    = document.getElementById('main-nav');
+      if (!toggle || !nav) return;
+      toggle.addEventListener('click', () => {
+        toggle.classList.toggle('open');
+        nav.classList.toggle('open');
+      });
+      nav.addEventListener('click', e => {
+        if (e.target.tagName === 'A') {
+          toggle.classList.remove('open');
+          nav.classList.remove('open');
+        }
+      });
+    })();
+
+    // If already logged in, update nav to show "Dashboard"
+    (function () {
+      const token = localStorage.getItem('authToken');
+      const role  = (localStorage.getItem('userRole') || '').toLowerCase();
+      const link  = document.getElementById('auth-link');
+      if (token && link) {
+        const target =
+          role === 'admin' ? '/admin/admin.html' :
+          role === 'staff' ? '/staff/staff-dashboard.html' :
+          '/dashboard.html';
+        link.textContent = 'My Dashboard';
+        link.href = target;
+      }
+    })();
+  </script>
+</body>
 </html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Approve NGOs — ImpactHub Admin</title>
+  <link rel="stylesheet" href="/assets/css/shell.css" />
+</head>
+<body>
+  <header>
+    <div class="logo">ImpactHub</div>
+    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="main-nav">
+      <a href="/admin/admin.html">Dashboard</a>
+      <a href="/admin/admin_reports.html">Reports</a>
+      <a href="/admin/admin_donations.html">Donations</a>
+      <a href="#" id="logout-link">Logout</a>
+    </nav>
+  </header>
+
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <h2>Admin Panel</h2>
+      <ul class="sidebar-menu">
+        <li><a href="/admin/admin.html">Overview</a></li>
+        <li><a href="/admin/admin_ngos.html" class="active-menu">Approve NGOs</a></li>
+        <li><a href="/admin/admin_events.html">Approve Events</a></li>
+        <li><a href="/admin/admin_causes.html">Approve Causes</a></li>
+        <li><a href="/admin/admin_volunteers.html">Volunteers</a></li>
+        <li><a href="/admin/admin_feedbacks.html">Feedback</a></li>
+      </ul>
+    </aside>
+
+    <main class="dashboard-content">
+      <h1>NGO Approval</h1>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <button class="btn btn-ghost btn-sm filter-btn active-filter" data-status="">All</button>
+          <button class="btn btn-ghost btn-sm filter-btn" data-status="pending">Pending</button>
+          <button class="btn btn-ghost btn-sm filter-btn" data-status="approved">Approved</button>
+          <button class="btn btn-ghost btn-sm filter-btn" data-status="rejected">Rejected</button>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="refresh-btn">Refresh</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>NGO Name</th>
+              <th>City</th>
+              <th>Contact Email</th>
+              <th>Staff</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ngo-tbody">
+            <tr><td colspan="7">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Detail panel -->
+      <div id="detail-panel" class="section hidden" style="margin-top:24px;">
+        <div class="toolbar">
+          <h3 id="detail-title" style="margin:0;border:none;padding:0;"></h3>
+          <button class="btn btn-ghost btn-sm" id="close-detail">Close</button>
+        </div>
+        <div id="detail-body" style="margin-top:14px;line-height:1.8;color:var(--text);"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/utils.js"></script>
+  <script>
+    if (!window.auth.requireRole('admin')) { /* redirected */ }
+
+    const { safeText, badge } = window.utils;
+
+    let allRows = [];
+    let activeFilter = '';
+
+    async function loadNgos(status = '') {
+      const tbody = document.getElementById('ngo-tbody');
+      tbody.innerHTML = `<tr><td colspan="7">Loading…</td></tr>`;
+      try {
+        const qs  = status ? `?status=${encodeURIComponent(status)}` : '';
+        const res = await fetch(`/api/admin/ngos${qs}`, { headers: window.auth.headers() });
+        allRows   = await res.json().catch(() => []);
+        renderRows(allRows);
+      } catch {
+        tbody.innerHTML = `<tr><td colspan="7">Failed to load NGOs.</td></tr>`;
+      }
+    }
+
+    function renderRows(rows) {
+      const tbody = document.getElementById('ngo-tbody');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="muted">No NGOs found.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(n => `
+        <tr>
+          <td>${n.id}</td>
+          <td>
+            <strong>${safeText(n.name)}</strong><br/>
+            <span class="muted small">${safeText((n.description || '').slice(0, 55))}${(n.description || '').length > 55 ? '…' : ''}</span>
+          </td>
+          <td>${safeText(n.city || '—')}</td>
+          <td style="font-size:13px;">${safeText(n.contact_email || '—')}</td>
+          <td style="text-align:center;font-weight:700;">${n.staff_count || 0}</td>
+          <td style="white-space:nowrap;font-size:13px;">${n.created_at ? new Date(n.created_at).toLocaleDateString() : '—'}</td>
+          <td>${badge(n.status)}</td>
+          <td style="white-space:nowrap">
+            <button class="btn btn-sm btn-ghost" onclick="showDetail(${n.id})">Details</button>
+            ${n.status !== 'approved'  ? `<button class="btn btn-sm btn-success" onclick="setStatus(${n.id},'approved')">Approve</button>` : ''}
+            ${n.status !== 'rejected'  ? `<button class="btn btn-sm btn-danger"  onclick="setStatus(${n.id},'rejected')">Reject</button>` : ''}
+            ${n.status !== 'pending'   ? `<button class="btn btn-sm btn-ghost"   onclick="setStatus(${n.id},'pending')">Reset</button>` : ''}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function setStatus(id, status) {
+      try {
+        const res = await fetch(`/api/admin/ngos/${id}/status`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', ...window.auth.headers() },
+          body: JSON.stringify({ status }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { alert(data.message || 'Failed'); return; }
+        await loadNgos(activeFilter);
+      } catch {
+        alert('Network error');
+      }
+    }
+
+    function showDetail(id) {
+      const ngo = allRows.find(r => r.id === id);
+      if (!ngo) return;
+      document.getElementById('detail-title').textContent = ngo.name;
+      document.getElementById('detail-body').innerHTML = `
+        <p><strong>Status:</strong> ${badge(ngo.status)}</p>
+        <p><strong>Description:</strong> ${safeText(ngo.description || '—')}</p>
+        <p><strong>Phone:</strong> ${safeText(ngo.phone || '—')}</p>
+        <p><strong>City:</strong> ${safeText(ngo.city || '—')}</p>
+        <p><strong>Website:</strong> ${ngo.website ? `<a href="${safeText(ngo.website)}" target="_blank" rel="noopener">${safeText(ngo.website)}</a>` : '—'}</p>
+        <p><strong>Contact Email:</strong> ${safeText(ngo.contact_email || '—')}</p>
+        <p><strong>Staff Members:</strong> ${ngo.staff_count || 0}</p>
+        <p><strong>First Registered By:</strong> ${safeText(ngo.registered_by || '—')} (${safeText(ngo.staff_email || '—')})</p>
+        <p><strong>Created:</strong> ${ngo.created_at ? new Date(ngo.created_at).toLocaleString() : '—'}</p>
+      `;
+      document.getElementById('detail-panel').classList.remove('hidden');
+    }
+
+    document.getElementById('close-detail').addEventListener('click', () => {
+      document.getElementById('detail-panel').classList.add('hidden');
+    });
+
+    document.getElementById('refresh-btn').addEventListener('click', () => loadNgos(activeFilter));
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.getAttribute('data-status');
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active-filter'));
+        btn.classList.add('active-filter');
+        loadNgos(activeFilter);
+      });
+    });
+
+    loadNgos();
+  </script>
+</body>
+</html>

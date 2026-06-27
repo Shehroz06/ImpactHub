@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify Email — ImpactHub</title>
+  <link rel="stylesheet" href="/assets/css/shell.css" />
+  <style>
+    body { display: flex; flex-direction: column; min-height: 100vh; }
+    .verify-wrap {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 48px 20px;
+    }
+    .verify-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 44px 40px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 8px 32px rgba(0,0,0,.1);
+      text-align: center;
+    }
+    .verify-icon {
+      font-size: 3rem;
+      margin-bottom: 16px;
+      display: block;
+    }
+    .verify-title { font-size: 1.4rem; font-weight: 800; margin: 0 0 8px; }
+    .verify-sub   { color: var(--muted); margin: 0 0 28px; font-size: 14px; }
+    #status { font-size: 15px; font-weight: 600; min-height: 22px; }
+    #status.ok  { color: var(--success); }
+    #status.err { color: var(--danger); }
+
+    @media (max-width: 480px) {
+      .verify-card { padding: 28px 22px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">ImpactHub</div>
+    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="main-nav">
+      <a href="/home.html">Home</a>
+      <a href="/login.html">Sign In</a>
+    </nav>
+  </header>
+
+  <div class="verify-wrap">
+    <div class="verify-card">
+      <span class="verify-icon" id="icon">⏳</span>
+      <h1 class="verify-title">Verifying your email…</h1>
+      <p class="verify-sub">Please wait while we confirm your email address.</p>
+      <p id="status"></p>
+      <div id="actions" style="margin-top:22px;display:none;"></div>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 ImpactHub. All rights reserved.</p>
+  </footer>
+
+  <script>
+    (function () {
+      const toggle = document.getElementById('menu-toggle');
+      const nav    = document.getElementById('main-nav');
+      if (!toggle || !nav) return;
+      toggle.addEventListener('click', () => { toggle.classList.toggle('open'); nav.classList.toggle('open'); });
+    })();
+
+    (async function () {
+      const params = new URLSearchParams(window.location.search);
+      const token  = params.get('token');
+      const statusEl  = document.getElementById('status');
+      const titleEl   = document.querySelector('.verify-title');
+      const iconEl    = document.getElementById('icon');
+      const actionsEl = document.getElementById('actions');
+
+      if (!token) {
+        iconEl.textContent    = '❌';
+        titleEl.textContent   = 'Invalid Link';
+        statusEl.textContent  = 'No verification token found. Make sure you copied the full link from your email.';
+        statusEl.className    = 'err';
+        actionsEl.style.display = 'block';
+        actionsEl.innerHTML   = `<a href="/login.html" class="btn btn-primary">Go to Login</a>`;
+        return;
+      }
+
+      try {
+        const res  = await fetch(`/api/auth/verify-email?token=${encodeURIComponent(token)}`);
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok) {
+          iconEl.textContent    = '✅';
+          titleEl.textContent   = 'Email Verified!';
+          statusEl.textContent  = data.message || 'Your email has been confirmed. You can now sign in.';
+          statusEl.className    = 'ok';
+          actionsEl.style.display = 'block';
+          actionsEl.innerHTML   = `<a href="/login.html" class="btn btn-primary" style="display:inline-block;">Sign In</a>`;
+        } else {
+          iconEl.textContent    = '⚠️';
+          titleEl.textContent   = 'Verification Failed';
+          statusEl.textContent  = data.message || 'This link is invalid or has expired.';
+          statusEl.className    = 'err';
+          actionsEl.style.display = 'block';
+          actionsEl.innerHTML   = `
+            <a href="/login.html" class="btn btn-ghost" style="margin-right:10px">Go to Login</a>
+            <a href="/login.html#resend" class="btn btn-primary">Resend Verification</a>
+          `;
+        }
+      } catch (err) {
+        iconEl.textContent    = '⚠️';
+        titleEl.textContent   = 'Connection Error';
+        statusEl.textContent  = 'Could not reach the server. Make sure the backend is running.';
+        statusEl.className    = 'err';
+      }
+    })();
+  </script>
+</body>
+</html>

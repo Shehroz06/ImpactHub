@@ -1,287 +1,305 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8">
-  <title>Login & Register - NGO Management System</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login & Register — ImpactHub</title>
+  <link rel="stylesheet" href="/assets/css/shell.css" />
   <style>
-    body {
-      font-family: 'Segoe UI', Arial, sans-serif;
-      background-color: #f4f7f6;
-      margin: 0;
-      padding: 0;
-    }
-
-    header {
-      background-color: #1a5632;
-      color: white;
-      padding: 15px 50px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .container {
+    body { display: flex; flex-direction: column; min-height: 100vh; }
+    .auth-wrap {
+      flex: 1;
       display: flex;
       justify-content: center;
-      padding: 50px 20px;
+      align-items: flex-start;
+      padding: 48px 20px;
     }
-
     .auth-box {
-      background: white;
-      padding: 40px;
-      border-radius: 12px;
+      background: var(--card);
+      padding: 36px 40px;
+      border-radius: 14px;
       width: 100%;
-      max-width: 450px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      max-width: 440px;
+      box-shadow: 0 8px 32px rgba(0,0,0,.1);
+      border: 1px solid var(--border);
     }
+    .auth-title { font-size: 1.5rem; font-weight: 800; color: var(--text); margin: 0 0 6px; }
+    .auth-sub   { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
 
     .tabs {
       display: flex;
-      margin-bottom: 30px;
-      border-bottom: 2px solid #eee;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 28px;
     }
-
     .tab {
       flex: 1;
       text-align: center;
       padding: 10px;
       cursor: pointer;
-      color: #666;
-      font-weight: bold;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 15px;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: color .15s, border-color .15s;
     }
-
-    .tab.active {
-      color: #1a5632;
-      border-bottom: 3px solid #1a5632;
-    }
-
-    .form-group {
-      margin-bottom: 25px;
-    }
-
-    .form-group label {
-      display: block;
-      font-weight: 600;
-      margin-bottom: 8px;
-      color: #333;
-    }
-
-    .form-group input,
-    .form-group select {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid #ddd;
-      border-radius: 6px;
-      box-sizing: border-box;
-      font-size: 16px;
-    }
+    .tab.active { color: var(--primary); border-color: var(--primary); }
 
     .submit-btn {
       width: 100%;
-      background: #1a5632;
-      color: white;
+      background: var(--primary);
+      color: #fff;
       border: none;
-      padding: 14px;
+      padding: 13px;
       cursor: pointer;
-      border-radius: 6px;
-      font-size: 16px;
-      font-weight: bold;
-      transition: background 0.3s ease;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      font-family: inherit;
+      transition: background .15s;
+      margin-top: 4px;
     }
+    .submit-btn:hover { background: var(--primary-dark); }
 
-    .submit-btn:hover {
-      background: #134226;
-    }
-
-    .hidden {
+    #msg { margin-top: 14px; font-size: 14px; font-weight: 600; min-height: 20px; }
+    #msg.ok  { color: var(--success); }
+    #msg.err { color: var(--danger); }
+    .unverified-box {
       display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-top: 14px;
+      font-size: 13px;
+      color: #92400e;
     }
+    .unverified-box strong { display: block; margin-bottom: 6px; color: #78350f; }
+    .resend-btn {
+      background: none;
+      border: 1px solid #92400e;
+      color: #92400e;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 8px;
+      font-family: inherit;
+    }
+    .resend-btn:hover { background: #fef3c7; }
+    .resend-btn:disabled { opacity: .5; cursor: not-allowed; }
   </style>
 </head>
-
 <body>
-
   <header>
-    <div class="logo">NGO Management System</div>
-    <nav>
-      <a href="/home.html" style="color: white; text-decoration: none;">Home</a>
+    <div class="logo">ImpactHub</div>
+    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="main-nav">
+      <a href="/home.html">Home</a>
+      <a href="/donate.html" class="btn-donate">Donate Now</a>
     </nav>
   </header>
 
-  <div class="container">
+  <div class="auth-wrap">
     <div class="auth-box">
+      <p class="auth-title">Welcome to ImpactHub</p>
+      <p class="auth-sub">Sign in or create an account to get started.</p>
+
       <div class="tabs">
-        <div id="login-tab" class="tab active" onclick="toggleAuth('login')">Login</div>
+        <div id="login-tab" class="tab active" onclick="toggleAuth('login')">Sign In</div>
         <div id="register-tab" class="tab" onclick="toggleAuth('register')">Register</div>
       </div>
 
       <form id="login-form">
         <div class="form-group">
           <label>Email Address</label>
-          <input type="email" id="login-email" placeholder="name@example.com" required>
+          <input type="email" id="login-email" placeholder="name@example.com" required />
         </div>
-
         <div class="form-group">
           <label>Password</label>
-          <input type="password" id="login-password" placeholder="••••••••" required>
+          <input type="password" id="login-password" placeholder="••••••••" required />
         </div>
-
         <button type="submit" class="submit-btn">Sign In</button>
       </form>
 
       <form id="register-form" class="hidden">
         <div class="form-group">
           <label>Full Name</label>
-          <input type="text" id="reg-name" placeholder="Ali Akbar" required>
+          <input type="text" id="reg-name" placeholder="Ali Akbar" required />
         </div>
-
         <div class="form-group">
           <label>Email Address</label>
-          <input type="email" id="reg-email" placeholder="name@example.com" required>
+          <input type="email" id="reg-email" placeholder="name@example.com" required />
         </div>
-
         <div class="form-group">
           <label>Create Password</label>
-          <input type="password" id="reg-password" placeholder="Min. 8 characters" required>
+          <input type="password" id="reg-password" placeholder="Min. 8 characters" required />
         </div>
-
         <div class="form-group">
           <label>Account Type</label>
           <select id="reg-role">
-            <option value="user">User</option>
+            <option value="user">User (Donor / Volunteer)</option>
             <option value="staff">NGO Staff</option>
           </select>
         </div>
-
-        <button type="submit" class="submit-btn" style="background: #2b7049;">Create Account</button>
+        <button type="submit" class="submit-btn">Create Account</button>
       </form>
+
+      <div id="msg"></div>
+      <div id="unverified-box" class="unverified-box">
+        <strong>Email not verified</strong>
+        Check your inbox for the verification link. Didn't receive it?
+        <br/>
+        <button class="resend-btn" id="resend-btn">Resend verification email</button>
+        <span id="resend-status" style="margin-left:8px;font-size:12px;"></span>
+      </div>
     </div>
   </div>
 
- <script>
-  function toggleAuth(type) {
-    const loginForm = document.getElementById('login-form');
-    const regForm = document.getElementById('register-form');
-    const loginTab = document.getElementById('login-tab');
-    const regTab = document.getElementById('register-tab');
+  <footer>
+    <p>&copy; 2025 ImpactHub. All rights reserved.</p>
+  </footer>
 
-    if (type === 'login') {
-      loginForm.classList.remove('hidden');
-      regForm.classList.add('hidden');
-      loginTab.classList.add('active');
-      regTab.classList.remove('active');
-    } else {
-      loginForm.classList.add('hidden');
-      regForm.classList.remove('hidden');
-      loginTab.classList.remove('active');
-      regTab.classList.add('active');
-    }
-  }
-
-  // If already logged in, route correctly
-  (function boot() {
-    const token = localStorage.getItem("authToken");
-    const role = (localStorage.getItem("userRole") || "").toLowerCase();
-    if (token && role) {
-      const target =
-        (role === "admin") ? "/admin/admin.html" :
-        (role === "staff") ? "/staff/staff-dashboard.html" :
-        "/dashboard.html";
-      window.location.href = target;
-    }
-  })();
-
-  async function postJson(url, payload) {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json().catch(() => ({}));
-    return { res, data };
-  }
-
-  function saveSession({ token, role, name, email }) {
-    localStorage.setItem("authToken", token);
-    localStorage.setItem("userRole", role);
-    localStorage.setItem("userName", name || "");
-    localStorage.setItem("userEmail", email || "");
-  }
-
-  document.getElementById('login-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const email = document.getElementById('login-email').value.trim();
-    const password = document.getElementById('login-password').value;
-
-    try {
-      const { res, data } = await postJson("/api/auth/login", { email, password });
-
-      if (res.ok) {
-        saveSession({ token: data.token, role: (data.role || "").toLowerCase(), name: data.name, email });
-
-        window.location.href =
-          (data.role === 'admin') ? '/admin/admin.html' :
-          (data.role === 'staff') ? '/staff/staff-dashboard.html' :
-          '/dashboard.html';
-      } else {
-        alert(data.message || "Login failed. Please check your email and password.");
-      }
-    } catch (err) {
-      alert("Server connection failed. Is your backend running?");
-    }
-  });
-
-  document.getElementById('register-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const name = document.getElementById('reg-name').value.trim();
-    const email = document.getElementById('reg-email').value.trim();
-    const password = document.getElementById('reg-password').value;
-    const role = (document.getElementById('reg-role').value || "user").toLowerCase();
-
-    try {
-      // 1) signup
-      const { res: signupRes, data: signupData } = await postJson("/api/auth/signup", {
-        name, email, password, role
+  <script>
+    // Hamburger toggle
+    (function () {
+      const toggle = document.getElementById('menu-toggle');
+      const nav    = document.getElementById('main-nav');
+      if (!toggle || !nav) return;
+      toggle.addEventListener('click', () => {
+        toggle.classList.toggle('open');
+        nav.classList.toggle('open');
       });
+    })();
 
-      if (!signupRes.ok) {
-        alert(signupData.message || "Registration failed.");
-        return;
+    // Redirect if already logged in
+    (function boot() {
+      const token = localStorage.getItem('authToken');
+      const role  = (localStorage.getItem('userRole') || '').toLowerCase();
+      if (token && role) {
+        window.location.href =
+          role === 'admin' ? '/admin/admin.html' :
+          role === 'staff' ? '/staff/staff-dashboard.html' :
+          '/dashboard.html';
       }
+    })();
 
-      // 2) if staff: auto-login then go to register_ngo (DB-backed)
-      if (role === "staff") {
-        const { res: loginRes, data: loginData } = await postJson("/api/auth/login", { email, password });
+    function toggleAuth(type) {
+      const loginForm = document.getElementById('login-form');
+      const regForm   = document.getElementById('register-form');
+      const loginTab  = document.getElementById('login-tab');
+      const regTab    = document.getElementById('register-tab');
+      const msgEl     = document.getElementById('msg');
+      msgEl.textContent = '';
+      loginForm.classList.toggle('hidden', type !== 'login');
+      regForm.classList.toggle('hidden',   type === 'login');
+      loginTab.classList.toggle('active',  type === 'login');
+      regTab.classList.toggle('active',    type !== 'login');
+    }
 
-        if (!loginRes.ok) {
-          alert("Staff created, but auto-login failed. Please login manually.");
+    function showMsg(text, isErr) {
+      const el = document.getElementById('msg');
+      el.textContent = text;
+      el.className = isErr ? 'err' : 'ok';
+    }
+
+    async function postJson(url, payload) {
+      const res  = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const data = await res.json().catch(() => ({}));
+      return { res, data };
+    }
+
+    function saveSession({ token, role, name, email }) {
+      localStorage.setItem('authToken',  token);
+      localStorage.setItem('userRole',   role);
+      localStorage.setItem('userName',   name  || '');
+      localStorage.setItem('userEmail',  email || '');
+    }
+
+    let _unverifiedEmail = '';
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showMsg('Signing in…', false);
+      document.getElementById('unverified-box').style.display = 'none';
+      const email    = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      try {
+        const { res, data } = await postJson('/api/auth/login', { email, password });
+        if (res.ok) {
+          saveSession({ token: data.token, role: (data.role || '').toLowerCase(), name: data.name, email });
+          window.location.href =
+            data.role === 'admin' ? '/admin/admin.html' :
+            data.role === 'staff' ? '/staff/staff-dashboard.html' :
+            '/dashboard.html';
+        } else if (data.unverified) {
+          showMsg('', false);
+          _unverifiedEmail = data.email || email;
+          document.getElementById('unverified-box').style.display = 'block';
+        } else {
+          showMsg(data.message || 'Login failed. Check your email and password.', true);
+        }
+      } catch {
+        showMsg('Server connection failed. Is the backend running?', true);
+      }
+    });
+
+    document.getElementById('resend-btn').addEventListener('click', async () => {
+      const btn      = document.getElementById('resend-btn');
+      const statusEl = document.getElementById('resend-status');
+      btn.disabled   = true;
+      statusEl.textContent = 'Sending…';
+      try {
+        const { res, data } = await postJson('/api/auth/resend-verification', { email: _unverifiedEmail });
+        statusEl.textContent = data.message || (res.ok ? 'Sent!' : 'Failed.');
+        statusEl.style.color = res.ok ? 'var(--success)' : 'var(--danger)';
+      } catch {
+        statusEl.textContent = 'Network error.';
+        statusEl.style.color = 'var(--danger)';
+      }
+      setTimeout(() => { btn.disabled = false; statusEl.textContent = ''; }, 30000);
+    });
+
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showMsg('Creating account…', false);
+      const name     = document.getElementById('reg-name').value.trim();
+      const email    = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const role     = (document.getElementById('reg-role').value || 'user').toLowerCase();
+      try {
+        const { res: signupRes, data: signupData } = await postJson('/api/auth/signup', { name, email, password, role });
+        if (!signupRes.ok) { showMsg(signupData.message || 'Registration failed.', true); return; }
+
+        if (role === 'staff') {
+          const { res: loginRes, data: loginData } = await postJson('/api/auth/login', { email, password });
+          if (loginRes.ok) {
+            saveSession({ token: loginData.token, role: (loginData.role || '').toLowerCase(), name: loginData.name, email });
+            window.location.href = '/register_ngo.html';
+            return;
+          }
+          // Email not yet verified — show verification box on the login tab
           toggleAuth('login');
+          if (loginData.unverified) {
+            _unverifiedEmail = email;
+            document.getElementById('unverified-box').style.display = 'block';
+            showMsg('Account created! Please verify your email before logging in.', false);
+          } else {
+            showMsg('Account created! Please sign in manually.', false);
+          }
           return;
         }
 
-        saveSession({
-          token: loginData.token,
-          role: (loginData.role || "").toLowerCase(),
-          name: loginData.name,
-          email
-        });
-
-        window.location.href = "/register_ngo.html";
-        return;
+        showMsg('Account created! Please check your email and verify your address before signing in.', false);
+        document.getElementById('register-form').reset();
+        toggleAuth('login');
+      } catch {
+        showMsg('Error connecting to server.', true);
       }
-
-      alert("Account created successfully! You can now login.");
-      document.getElementById('register-form').reset();
-      toggleAuth('login');
-
-    } catch (err) {
-      alert("Error connecting to server.");
-    }
-  });
-</script>
-
-
+    });
+  </script>
 </body>
-
 </html>

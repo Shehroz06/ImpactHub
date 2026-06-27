@@ -3,64 +3,69 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reports - Staff Panel</title>
+  <title>Reports — ImpactHub NGO Staff</title>
+  <link rel="stylesheet" href="/assets/css/shell.css" />
   <style>
-    body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f7f6; color: #333; }
-    header { background-color: #1a5632; color: white; padding: 15px 50px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-    .logo { font-size: 1.5em; font-weight: bold; }
-    nav a { color: white; text-decoration: none; margin-left: 20px; padding: 8px 15px; border-radius: 5px; transition: background-color 0.3s; font-size: 14px; }
-    nav a:hover, nav a.active { background-color: #2b7049; }
-    .donate-main-btn { background-color: #ff6347; color: white !important; font-weight: bold; }
-
-    .dashboard-layout { display: flex; min-height: calc(100vh - 80px); }
-    .sidebar { width: 290px; background-color: #fff; padding: 30px 20px; border-right: 1px solid #eee; box-shadow: 2px 0 5px rgba(0,0,0,0.05); }
-    .sidebar h2 { color: #1a5632; font-size: 1.05em; text-transform: uppercase; border-bottom: 2px solid #f4f7f6; padding-bottom: 15px; margin-bottom: 20px; }
-    .sidebar-menu { list-style: none; padding: 0; margin: 0; }
-    .sidebar-menu li a { display:block; text-decoration:none; color:#555; padding:12px 18px; margin-bottom:8px; border-radius:8px; transition: all 0.3s; font-weight:600; }
-    .sidebar-menu li a:hover { background-color: #e0f2e0; color: #1a5632; }
-    .sidebar-menu li a.active-menu { background-color: #1a5632; color: white; }
-
-    .dashboard-content { flex-grow: 1; padding: 40px 60px; }
-    .dashboard-content h1 { margin-top: 0; color: #1a5632; }
-    .muted { color: #666; margin-top: 6px; }
-
-    .dashboard-section { background-color: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 30px; }
-    .dashboard-section h3 { color: #1a5632; margin-top: 0; margin-bottom: 18px; border-left: 5px solid #1a5632; padding-left: 15px; }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
-    @media (max-width: 980px) {
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
-      header { padding: 15px 20px; }
-      .dashboard-content { padding: 30px 20px; }
-      .sidebar { width: 240px; }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
     }
-
-    .card { background:#f9f9f9; border:1px solid #eee; border-radius:10px; padding:16px; }
-    .card-title { font-weight:800; color:#1a5632; margin:0 0 6px; }
-    .card-meta { color:#666; font-size:13px; margin:0; }
-
-    table { width: 100%; border-collapse: collapse; }
-    th { background-color: #f8f9fa; text-align: left; padding: 15px; border-bottom: 2px solid #eee; color: #666; font-size: 13px; }
-    td { padding: 14px 15px; border-bottom: 1px solid #eee; font-size: 14px; vertical-align: top; }
-
-    .pill { display:inline-block; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:800; text-transform: uppercase; }
-    .pill-open { background:#e8f7ee; color:#1a5632; }
-    .pill-closed { background:#fbe9e7; color:#b23c2a; }
-
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 12px; color:#555; }
-    .danger-btn { background-color: #e74c3c; color: white; padding: 10px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
-    .secondary-btn { background-color: #2b7049; color: white; padding: 10px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 700; }
+    .stat-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1;
+      margin: 0 0 4px;
+    }
+    .stat-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+    }
+    .stat-active {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--success);
+      margin: 0;
+    }
+    .table-wrap table td strong { font-weight: 700; }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 14px;
+    }
+    .section-header h3 {
+      margin: 0;
+      border: none;
+      padding: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
   </style>
 </head>
 <body>
   <header>
-    <div class="logo">NGO Management System</div>
-    <nav id="top-nav">
-      <a href="/staff/staff-dashboard.html">Staff Dashboard</a>
+    <div class="logo">ImpactHub</div>
+    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="main-nav">
+      <a href="/staff/staff-dashboard.html">Dashboard</a>
       <a href="/staff/staff_reports.html" class="active">Reports</a>
       <a href="#" id="logout-link">Logout</a>
-      <a href="/donate.html" class="donate-main-btn">Donate Now</a>
+      <a href="/donate.html" class="btn-donate">Donate Now</a>
     </nav>
   </header>
 
@@ -77,298 +82,198 @@
     </aside>
 
     <main class="dashboard-content">
-      <h1>Staff Reports</h1>
+      <h1>NGO Staff Reports</h1>
+      <p class="muted" style="margin-top:-10px;margin-bottom:24px;" id="ngo-name-display">Loading NGO data…</p>
 
-      <section class="dashboard-section">
-        <h3>Key Stats</h3>
-        <div class="grid-3">
-          <div class="card">
-            <p class="card-title">events</p>
-            <p class="card-meta"><span id="stat-events">0</span> total • <span id="stat-active-events">0</span> active</p>
-          </div>
-          <div class="card">
-            <p class="card-title">causes</p>
-            <p class="card-meta"><span id="stat-causes">0</span> total • <span id="stat-active-causes">0</span> active</p>
-          </div>
-          <div class="card">
-            <p class="card-title">Assignments</p>
-            <p class="card-meta"><span id="stat-assignments">0</span> total</p>
-          </div>
-          <div class="card">
-            <p class="card-title">Feedback</p>
-            <p class="card-meta"><span id="stat-feedback-open">0</span> open • <span id="stat-feedback-resolved">0</span> resolved</p>
-          </div>
-          <div class="card">
-            <p class="card-title">Upcoming events</p>
-            <p class="card-meta"><span id="stat-upcoming">0</span> in next 14 days</p>
-          </div>
-          <div class="card">
-            <p class="card-title">Recent Activity</p>
-            <p class="card-meta"><span id="stat-logs">0</span> logs stored</p>
-          </div>
+      <!-- Stats Grid -->
+      <div class="grid-3" style="margin-bottom:32px;">
+        <div class="stat-card">
+          <p class="stat-label">Events</p>
+          <p class="stat-value" id="stat-events">—</p>
+          <p class="stat-active"><span id="stat-active-events">—</span> approved</p>
         </div>
-      </section>
+        <div class="stat-card">
+          <p class="stat-label">Causes</p>
+          <p class="stat-value" id="stat-causes">—</p>
+          <p class="stat-active"><span id="stat-active-causes">—</span> approved</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Volunteer Assignments</p>
+          <p class="stat-value" id="stat-assignments">—</p>
+          <p class="stat-sub">across all events</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Feedback Received</p>
+          <p class="stat-value" id="stat-feedback-open">—</p>
+          <p class="stat-sub">from community</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Upcoming Events</p>
+          <p class="stat-value" id="stat-upcoming">—</p>
+          <p class="stat-sub">within 14 days</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Activity Log Entries</p>
+          <p class="stat-value" id="stat-logs">—</p>
+          <p class="stat-sub">last 50 stored</p>
+        </div>
+      </div>
 
-      <section class="dashboard-section">
-        <h3>Recent Items</h3>
+      <!-- Recent Events + Causes side by side -->
+      <section class="section">
         <div class="grid-2">
           <div>
-            <h4 style="margin:0 0 10px; color:#1a5632;">Recent events</h4>
-            <table>
-              <thead><tr><th>Title</th><th>Date</th><th>Status</th></tr></thead>
-              <tbody id="recent-events"><tr><td colspan="3">Loading…</td></tr></tbody>
-            </table>
+            <div class="section-header">
+              <h3 style="color:var(--primary);">Recent Events</h3>
+              <a href="/staff/events.html" class="btn btn-ghost btn-sm">View All</a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Title</th><th>Date</th><th>Status</th></tr>
+                </thead>
+                <tbody id="recent-events"><tr><td colspan="3" class="muted">Loading…</td></tr></tbody>
+              </table>
+            </div>
           </div>
-
           <div>
-            <h4 style="margin:0 0 10px; color:#1a5632;">Recent causes</h4>
-            <table>
-              <thead><tr><th>Title</th><th>Goal</th><th>Status</th></tr></thead>
-              <tbody id="recent-causes"><tr><td colspan="3">Loading…</td></tr></tbody>
-            </table>
+            <div class="section-header">
+              <h3 style="color:var(--primary);">Recent Causes</h3>
+              <a href="/staff/causes.html" class="btn btn-ghost btn-sm">View All</a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Title</th><th>Goal</th><th>Status</th></tr>
+                </thead>
+                <tbody id="recent-causes"><tr><td colspan="3" class="muted">Loading…</td></tr></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="dashboard-section">
-        <h3>Activity Logs</h3>
-
-        <div class="grid-2" style="margin-bottom:12px;">
-          <div>
-
+      <!-- Activity Log -->
+      <section class="section">
+        <div class="toolbar">
+          <div class="section-header" style="margin:0;flex:1;">
+            <h3>Activity Log</h3>
           </div>
-          <div style="text-align:right;">
-            <button class="danger-btn" id="clear-logs">Clear Logs</button>
-          </div>
+          <button class="btn btn-ghost btn-sm" id="refresh-logs">Refresh</button>
         </div>
-
-        <table>
-          <thead>
-            <tr><th style="width: 22%;">Time</th><th style="width: 18%;">User</th><th style="width: 18%;">Action</th><th>Details</th></tr>
-          </thead>
-          <tbody id="logs-body">
-            <tr><td colspan="4">Loading…</td></tr>
-          </tbody>
-        </table>
-
-        <p class="muted" style="margin-bottom:0;">
-          Tip: events/causes/Feedback pages can push logs using <span class="mono">staff_logs</span>.
-        </p>
+        <div class="table-wrap" style="margin-top:12px;">
+          <table>
+            <thead>
+              <tr><th style="width:220px;">Time</th><th>Action</th></tr>
+            </thead>
+            <tbody id="logs-body">
+              <tr><td colspan="2" class="muted">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted small" style="margin-top:10px;">Logs are stored on the server and persist across sessions.</p>
       </section>
     </main>
   </div>
 
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/utils.js"></script>
   <script>
-function staffGuard() {
-  const token = localStorage.getItem("authToken");
-  const role  = (localStorage.getItem("userRole") || "").toLowerCase();
-  if (!token) { window.location.href = "/login.html"; return false; }
-  if (role === "admin") { window.location.href = "/admin/admin.html"; return false; }
-  if (role !== "staff") { window.location.href = "/dashboard.html"; return false; }
-  return true;
-}
+    if (!window.auth.requireRole('staff')) { /* redirected */ }
 
-function readLS(key, fallback) {
-  try {
-    const v = localStorage.getItem(key);
-    return v ? JSON.parse(v) : fallback;
-  } catch { return fallback; }
-}
-function writeLS(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+    const { safeText, badge } = window.utils;
 
-function safeText(v) {
-  return (v ?? "").toString().replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
-}
-
-function uid() { return Math.random().toString(16).slice(2) + Date.now().toString(16); }
-
-function addStaffLog(action, details) {
-  const logs = readLS("staff_logs", []);
-  const userName = localStorage.getItem("userName") || "Staff";
-  logs.push({ id: uid(), ts: Date.now(), user: userName, action, details });
-  writeLS("staff_logs", logs.slice(-250));
-}
-
-function pillForStatus(status) {
-  const s = (status || "").toLowerCase();
-  // for DB model:
-  // Event/Cause statuses: pending/approved/rejected
-  if (s === "approved") return `<span class="pill pill-open">APPROVED</span>`;
-  if (s === "rejected") return `<span class="pill pill-closed">REJECTED</span>`;
-  return `<span class="pill pill-closed">${safeText(s || "pending")}</span>`;
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  if (!staffGuard()) return;
-
-  const token = localStorage.getItem("authToken");
-
-  async function api(path, options = {}) {
-    const res = await fetch(path, {
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`,
-        ...(options.headers || {})
-      }
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.message || "Request failed");
-    return data;
-  }
-
-  const logout = document.getElementById("logout-link");
-  if (logout) {
-    logout.addEventListener("click", (e) => {
-      e.preventDefault();
-      localStorage.clear();
-      window.location.href = "/home.html";
-    });
-  }
-
-  // DOM refs
-  const evBody = document.getElementById("recent-events");
-  const causeBody = document.getElementById("recent-causes");
-
-  function renderLogs() {
-    const body = document.getElementById("logs-body");
-    const rows = readLS("staff_logs", []);
-    if (!rows.length) {
-      body.innerHTML = `<tr><td colspan="4">No logs yet.</td></tr>`;
-      return;
+    function setStat(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val ?? '—';
     }
-    body.innerHTML = "";
-    rows.slice().reverse().slice(0, 60).forEach(l => {
-      body.innerHTML += `
-        <tr>
-          <td class="mono">${safeText(new Date(l.ts).toLocaleString())}</td>
-          <td>${safeText(l.user || "-")}</td>
-          <td class="mono">${safeText(l.action || "-")}</td>
-          <td>${safeText(l.details || "-")}</td>
-        </tr>
-      `;
-    });
-  }
 
-  document.getElementById("seed-logs")?.addEventListener("click", () => {
-    addStaffLog("open_reports", "Staff opened reports page");
-    addStaffLog("summary", "Viewed summary stats");
-    addStaffLog("hint", "Tip: keep logs local or add DB table later");
-    renderLogs();
-    document.getElementById("stat-logs").textContent = readLS("staff_logs", []).length;
-  });
+    const api = window.utils.api;
 
-  document.getElementById("clear-logs")?.addEventListener("click", () => {
-    if (!confirm("Clear all staff logs?")) return;
-    writeLS("staff_logs", []);
-    renderLogs();
-    document.getElementById("stat-logs").textContent = 0;
-  });
+    async function renderLogs() {
+      const body = document.getElementById('logs-body');
+      body.innerHTML = `<tr><td colspan="2" class="muted">Loading…</td></tr>`;
+      try {
+        const rows = await api('/api/staff/activity-log');
+        if (!rows.length) { body.innerHTML = `<tr><td colspan="2" class="muted">No activity logged yet.</td></tr>`; return; }
+        body.innerHTML = rows.map(l => `<tr>
+          <td style="white-space:nowrap;color:var(--muted);font-size:13px;">${safeText(new Date(l.logged_at).toLocaleString())}</td>
+          <td><strong>${safeText(l.action || '—')}</strong></td>
+        </tr>`).join('');
+        setStat('stat-logs', rows.length);
+      } catch {
+        body.innerHTML = `<tr><td colspan="2" class="muted">Could not load logs.</td></tr>`;
+      }
+    }
 
-  (async () => {
-    try {
-      // ensure staff NGO assigned
-      await api("/api/staff/me");
+    document.getElementById('refresh-logs').addEventListener('click', renderLogs);
 
-      const [events, causes, feedbacks] = await Promise.all([
-        api("/api/staff/events"),
-        api("/api/staff/causes"),
-        api("/api/staff/feedbacks")
-      ]);
+    (async () => {
+      const evBody    = document.getElementById('recent-events');
+      const causeBody = document.getElementById('recent-causes');
 
-      // Events stats: "active" = approved upcoming or not-ended
-      const activeEvents = (events || []).filter(e => (e.status || "pending").toLowerCase() === "approved");
-      const totalEvents = (events || []).length;
+      try {
+        const [me, events, causes, feedbacks, assignments] = await Promise.all([
+          api('/api/staff/me'),
+          api('/api/staff/events'),
+          api('/api/staff/causes'),
+          api('/api/staff/feedbacks'),
+          api('/api/staff/event-assignments').catch(() => []),
+        ]);
 
-      // Causes stats: active = approved (public shows only approved anyway)
-      const activeCauses = (causes || []).filter(c => (c.status || "pending").toLowerCase() === "approved");
-      const totalCauses = (causes || []).length;
+        const ngoName = me?.ngo?.name || '';
+        if (ngoName) document.getElementById('ngo-name-display').textContent = ngoName;
 
-      // Feedback stats: your DB doesn't have feedback.status, so open/resolved not supported.
-      // We'll treat all feedback as "open" for now.
-      const openFb = (feedbacks || []).length;
-      const resolvedFb = 0;
+        const evArr     = Array.isArray(events)      ? events      : [];
+        const cArr      = Array.isArray(causes)      ? causes      : [];
+        const fbArr     = Array.isArray(feedbacks)   ? feedbacks   : [];
+        const asgnArr   = Array.isArray(assignments) ? assignments : [];
 
-      // Upcoming within 14 days (approved only)
-      const now = new Date();
-      const in14 = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
-      const upcoming = (events || []).filter(e => {
-        if (!e.start_datetime) return false;
-        const d = new Date(e.start_datetime);
-        const approved = (e.status || "pending").toLowerCase() === "approved";
-        return approved && d >= now && d <= in14;
-      });
+        const approvedEv = evArr.filter(e => e.status?.toLowerCase() === 'approved');
+        const approvedC  = cArr.filter(c => c.status?.toLowerCase() === 'approved');
 
-      // Set stats
-      document.getElementById("stat-events").textContent = totalEvents;
-      document.getElementById("stat-active-events").textContent = activeEvents.length;
+        const now  = new Date();
+        const in14 = new Date(now.getTime() + 14 * 24 * 3600 * 1000);
+        const upcoming = approvedEv.filter(e => {
+          const d = new Date(e.start_datetime);
+          return d >= now && d <= in14;
+        });
 
-      document.getElementById("stat-causes").textContent = totalCauses;
-      document.getElementById("stat-active-causes").textContent = activeCauses.length;
+        setStat('stat-events',         evArr.length);
+        setStat('stat-active-events',  approvedEv.length);
+        setStat('stat-causes',         cArr.length);
+        setStat('stat-active-causes',  approvedC.length);
+        setStat('stat-assignments',    asgnArr.length);
+        setStat('stat-feedback-open',  fbArr.length);
+        setStat('stat-upcoming',       upcoming.length);
 
-      // assignments not implemented in DB
-      document.getElementById("stat-assignments").textContent = "0";
-
-      document.getElementById("stat-feedback-open").textContent = openFb;
-      document.getElementById("stat-feedback-resolved").textContent = resolvedFb;
-
-      document.getElementById("stat-upcoming").textContent = upcoming.length;
-
-      const logs = readLS("staff_logs", []);
-      document.getElementById("stat-logs").textContent = logs.length;
-
-      // recent events
-      if (!totalEvents) {
-        evBody.innerHTML = `<tr><td colspan="3">No events yet.</td></tr>`;
-      } else {
-        evBody.innerHTML = "";
-        (events || []).slice().reverse().slice(0, 6).forEach(ev => {
-          evBody.innerHTML += `
-            <tr>
+        evBody.innerHTML = evArr.length
+          ? evArr.slice(0, 6).map(ev => `<tr>
               <td><strong>${safeText(ev.title)}</strong></td>
-              <td>${safeText(ev.start_datetime || "-")}</td>
-              <td>${pillForStatus(ev.status || "pending")}</td>
-            </tr>
-          `;
-        });
-      }
+              <td style="white-space:nowrap;font-size:13px;color:var(--muted);">${ev.start_datetime ? new Date(ev.start_datetime).toLocaleDateString() : '—'}</td>
+              <td>${badge(ev.status)}</td>
+            </tr>`).join('')
+          : `<tr><td colspan="3" class="muted">No events yet.</td></tr>`;
 
-      // recent causes
-      if (!totalCauses) {
-        causeBody.innerHTML = `<tr><td colspan="3">No causes yet.</td></tr>`;
-      } else {
-        causeBody.innerHTML = "";
-        (causes || []).slice().reverse().slice(0, 6).forEach(c => {
-          causeBody.innerHTML += `
-            <tr>
+        causeBody.innerHTML = cArr.length
+          ? cArr.slice(0, 6).map(c => `<tr>
               <td><strong>${safeText(c.title)}</strong></td>
-              <td>PKR ${Number(c.goal_amount || 0).toLocaleString()}</td>
-              <td>${pillForStatus(c.status || "pending")}</td>
-            </tr>
-          `;
-        });
+              <td style="font-size:13px;">PKR ${Number(c.goal_amount || 0).toLocaleString()}</td>
+              <td>${badge(c.status)}</td>
+            </tr>`).join('')
+          : `<tr><td colspan="3" class="muted">No causes yet.</td></tr>`;
+
+        await renderLogs();
+        api('/api/staff/activity-log', { method: 'POST', body: JSON.stringify({ action: 'Viewed staff reports page' }) }).catch(() => {});
+      } catch (err) {
+        ['stat-events','stat-active-events','stat-causes','stat-active-causes',
+         'stat-assignments','stat-feedback-open','stat-upcoming','stat-logs'].forEach(id => setStat(id, '—'));
+        if (evBody)    evBody.innerHTML    = `<tr><td colspan="3" class="muted">${safeText(err.message)}</td></tr>`;
+        if (causeBody) causeBody.innerHTML = `<tr><td colspan="3" class="muted">—</td></tr>`;
+        document.getElementById('logs-body').innerHTML = `<tr><td colspan="2" class="muted">—</td></tr>`;
+        document.getElementById('ngo-name-display').textContent = err.message;
       }
-
-      renderLogs();
-    } catch (err) {
-      // minimal failure UI
-      document.getElementById("stat-events").textContent = "-";
-      document.getElementById("stat-active-events").textContent = "-";
-      document.getElementById("stat-causes").textContent = "-";
-      document.getElementById("stat-active-causes").textContent = "-";
-      document.getElementById("stat-assignments").textContent = "-";
-      document.getElementById("stat-feedback-open").textContent = "-";
-      document.getElementById("stat-feedback-resolved").textContent = "-";
-      document.getElementById("stat-upcoming").textContent = "-";
-      document.getElementById("stat-logs").textContent = readLS("staff_logs", []).length;
-
-      if (evBody) evBody.innerHTML = `<tr><td colspan="3">${safeText(err.message)}</td></tr>`;
-      if (causeBody) causeBody.innerHTML = `<tr><td colspan="3">-</td></tr>`;
-      renderLogs();
-    }
-  })();
-});
-</script>
-
+    })();
+  </script>
 </body>
 </html>
