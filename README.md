@@ -1,6 +1,10 @@
-# ImpactHub — NGO Management System
+# ImpactHub 
 
 A full-stack web platform for NGO management, volunteer coordination, donation tracking, and impact reporting.
+
+ImpactHub gives an NGO's staff a place to register their organization, publish causes and events, and coordinate volunteers, while giving donors and volunteers a public storefront to discover approved NGOs, give, and sign up to help. Everything is gated through an admin approval queue — NGOs, causes, and events only go live once an admin reviews and approves them — so the public-facing pages only ever show vetted content. It's built as a learning/portfolio project: a real Express + MySQL backend with JWT auth, role-based access control, and a vanilla-JS multi-page frontend, with no framework or build step in the way.
+
+**This project is free for educational and non-profit use only — not for commercial/business use.** See [License](#license) below.
 
 ## Tech Stack
 
@@ -174,49 +178,6 @@ Expected output: `Tests: 21 passed, 21 total`
 
 ---
 
-## Key API Endpoints
-
-### Auth
-```
-POST /api/auth/signup              { name, email, password, role? }
-POST /api/auth/login               { email, password } → { token, role, name }
-GET  /api/auth/verify-email        ?token=<token>
-POST /api/auth/resend-verification { email }
-```
-
-### Public
-```
-GET /api/ngos                  → approved NGOs
-GET /api/causes                → approved causes with amounts
-GET /api/public-stats          → totalDonations, activeCauses, registeredUsers
-```
-
-### Staff  _(JWT, role: staff)_
-```
-GET  /api/staff/me
-POST /api/staff/ngos              { name, description, phone?, city?, website?, contact_email? }
-GET  /api/staff/events
-POST /api/staff/events            { title, start_datetime, end_datetime, location, description }
-GET  /api/staff/causes
-POST /api/staff/causes            { title, goal_amount, category?, start_date?, end_date? }
-POST /api/staff/event-assignments { event_id, volunteer_id, task, shift? }
-GET  /api/staff/activity-log
-```
-
-### Admin  _(JWT, role: admin)_
-```
-GET   /api/admin/ngos               ?status=pending|approved|rejected
-PATCH /api/admin/ngos/:id/status    { status }
-GET   /api/admin/causes             ?status=pending|approved|rejected
-PATCH /api/admin/causes/:id/status  { status }
-GET   /api/admin/events
-PATCH /api/admin/events/:id/status  { status }
-GET   /api/admin/donations          ?search=
-GET   /api/stats
-GET   /api/audit
-```
-
----
 
 ## Environment Variables
 
@@ -240,10 +201,25 @@ GET   /api/audit
 
 ## Security
 
-- Auth endpoints are rate-limited: **20 requests / 15 min / IP**
-- JWT tokens expire after **2 hours**
-- Passwords hashed with **bcrypt (10 rounds)**
-- Email must be verified before login (admin role exempt)
-- Admin role cannot be self-assigned via sign-up
-- Set `ALLOWED_ORIGINS` in production to restrict CORS
-- Never commit `.env` — it is in `.gitignore`
+- **Transport & headers** — `helmet` is mounted before all routes (CSP currently disabled — frontend still uses inline scripts).
+- **Auth** — JWT in `Authorization: Bearer` header, signed with `JWT_SECRET`, expires after **7 days**. Passwords hashed with **bcrypt (10 rounds)**.
+- **Rate limiting** — auth endpoints: **20 requests / 15 min / IP**. Donation and other write endpoints: **30 requests / 15 min / IP**.
+- **Email verification** — required before login for `user`/`staff`/`volunteer` roles (admin exempt, since admins are provisioned directly in MySQL). Can be bypassed for local testing only via `SKIP_EMAIL_VERIFICATION=true` in `.env` — **must be `false` (or unset) in any real deployment.**
+- **Role-based access control** — `requireAuth` + `requireRole()` middleware guard every non-public route. Admin role cannot be self-assigned via sign-up.
+- **IDOR protection** — donation receipts and other user-owned resources check that the requester is the resource's owner or an admin before returning data.
+- **CORS** — set `ALLOWED_ORIGINS` in production to restrict origins; defaults to permissive in development only.
+- **Secrets** — never commit `.env` (it's in `.gitignore`). Use a Gmail **App Password** for `SMTP_PASS`, never the account's real password — a real password is rejected by Gmail outright (`535 Bad Credentials`) and, if it were accepted, would be far too high-privilege to hand to an app config.
+- **Known gaps** — see `remaining_issues` in project notes: email format validation is a plain `@` check, no upper bound on donation amounts, `bcrypt` rounds could move to 12. None of these are exploitable for privilege escalation as of the last review.
+
+---
+
+## License
+
+ImpactHub is licensed under the **[PolyForm Noncommercial License 1.0.0](LICENCE)**.
+
+In short:
+
+- ✅ Free to use, modify, and redistribute for **personal projects, education, research, and non-profit/charitable organizations**.
+- ❌ **Not licensed for any commercial or business use** — including use by or for a for-profit company, or use in a product/service you sell or monetize.
+
+If you want to use ImpactHub commercially, contact the author to discuss licensing terms. See the [LICENCE](LICENCE) file for the full legal text.

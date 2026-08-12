@@ -79,7 +79,7 @@ router.post('/login', authLimiter, async (req, res) => {
     if (!ok) return res.status(401).json({ message: 'Invalid credentials' });
 
     // Admins bypass email verification (they are created manually in the DB)
-    if (!user.email_verified && user.role !== 'admin') {
+    if (!user.email_verified && user.role !== 'admin' && process.env.SKIP_EMAIL_VERIFICATION !== 'true') {
       return res.status(403).json({
         message: 'Please verify your email before logging in.',
         unverified: true,

@@ -13,7 +13,11 @@
     if (res.status === 401) { window.auth.logout(); return; }
     const ct   = res.headers.get('content-type') || '';
     const data = ct.includes('application/json') ? await res.json().catch(() => null) : await res.text().catch(() => null);
-    if (!res.ok) throw new Error((data && data.message) ? data.message : `Request failed (${res.status})`);
+    if (!res.ok) {
+      const err = new Error((data && data.message) ? data.message : `Request failed (${res.status})`);
+      err.status = res.status;
+      throw err;
+    }
     return data;
   }
 
